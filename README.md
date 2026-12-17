@@ -258,5 +258,5 @@ For the stable naming scheme, see `docs/OUTPUT_CONVENTIONS.md`.
 ## Contact
 
 For workshop-related questions:
-- Rula Awad rula@womeninai.co / rula.awad@gmail.com
+- Rula Awad rula.awad@gmail.com
 - Mona Jaber m.jaber@qmul.ac.uk
