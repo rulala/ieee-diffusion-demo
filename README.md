@@ -7,7 +7,7 @@ A workshop-first repository for two applied AI case studies in transport:
 
 This repo is designed as a **baseline workshop artifact**, not a state-of-the-art benchmark claim. The emphasis is on end-to-end reasoning, controlled comparisons, and reproducible notebook workflows.
 
-## Why this workshop is framed differently
+## The focus of the task
 
 ### For data scientists
 This is **not** a generic accuracy benchmark. APS failure prediction is a high-stakes, cost-sensitive ITS problem, so the workshop de-emphasizes raw accuracy and anchors the task with the operational cost function:
@@ -21,19 +21,11 @@ In fleet operations, missing a true failure is far more expensive than triggerin
 ### For transport engineers
 The technical story is kept practical. The diffusion model learns to reverse a gradual noising process on real failure vectors so it can generate additional plausible failures for downstream training; the goal is **not** a perfectly balanced dataset, but better coverage of minority cases. The RAG notebooks make the LLM side concrete too: a language model can sound plausible while being wrong, so grounding shifts the task from "answer from memory" to "answer from retrieved evidence" such as safety bulletins, operating procedures, incident reports, and maintenance manuals.
 
-## Workshop path vs advanced path
-
 ### Workshop path
 Use this if you want the clean, shareable baseline:
 - APS notebooks 01 -> 04
 - Firecrawl RAG notebooks 90 -> 91
 - stabilized workshop report in `docs/`
-
-### Advanced path
-Potential follow-on work is intentionally parked in:
-- `docs/ADVANCED_RESEARCH_DIRECTIONS.md`
-
-That keeps the current release compact and easy to teach while preserving a clear paper-track roadmap.
 
 ## Start here
 
