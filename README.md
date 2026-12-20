@@ -3,7 +3,7 @@
 A workshop-first repository for two applied AI case studies in transport:
 
 1. **Case Study I — APS failure prediction with diffusion-based minority augmentation**
-2. **Case Study II — Firecrawl-only RAG and agentic web expansion with local LLaMA models**
+2. **Case Study II — Firecrawl RAG and agentic web expansion with local LLaMA models**
 
 This repo is designed as a **baseline workshop artifact**, not a state-of-the-art benchmark claim. The emphasis is on end-to-end reasoning, controlled comparisons, and reproducible notebook workflows.
 
