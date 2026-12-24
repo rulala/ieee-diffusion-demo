@@ -40,7 +40,7 @@ We use the APS (Air Pressure System) Failure at Scania Trucks dataset to predict
 
 ### Step 1. Download the data
 
-**[Download the APS dataset (ZIP, approximately 54 MB)](https://archive.ics.uci.edu/static/public/421/aps+failure+at+scania+trucks.zip)**
+**[Download the APS dataset (ZIP)](https://archive.ics.uci.edu/static/public/421/aps+failure+at+scania+trucks.zip)**
 
 Alternatively, visit the [official UCI dataset page](https://archive.ics.uci.edu/dataset/421/aps%2Bfailure%2Bat%2Bscania%2Btrucks) and click **Download**.
 
@@ -149,18 +149,14 @@ From the repository folder, with Ollama running:
 python ui/search_demo.py
 ```
 
-Ask a question, choose a retrieval mode and inspect the answer, sources and retrieved passages. See the [demo guide](ui/README.md).
+Ask a question, choose a retrieval mode and inspect the answer, sources and retrieved passages. 
 
 ## Workshop materials and help
 
-- [Workshop report and documentation](docs/)
-- [Detailed notebook guide](notebooks/README.md)
-- [Output file locations](docs/OUTPUT_CONVENTIONS.md)
-- [Firecrawl implementation notes](README_FIRECRAWL_ONLY.md)
-- [Advanced research directions](docs/ADVANCED_RESEARCH_DIRECTIONS.md)
-- [Release checklist](docs/SENDOUT_CHECKLIST.md)
+- [Workshop guide (previous version, pending replacement)](docs/APS_report_with_case_study_II_firecrawl_only_v016.docx)
+- [Example results and figures](outputs/)
 
-If an APS file is not found, check that the original CSVs are directly inside `data/raw/` and that the notebook is running from `notebooks/aps/`. If a RAG notebook fails, check that Ollama is running, both models are available and the Firecrawl key is set. The full-repository setup checker (`python scripts/check_setup.py`) expects the combined dependencies and RAG configuration; it is not required for the APS-only workshop.
+If an APS file is not found, check that the original CSVs are directly inside `data/raw/` and that the notebook is running from `notebooks/aps/`. If a RAG notebook fails, check that Ollama is running, both models are available and the Firecrawl key is set. 
 
 ## Contact
 
