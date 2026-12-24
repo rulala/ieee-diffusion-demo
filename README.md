@@ -1,254 +1,168 @@
-# IEEE Diffusion Demo
+# From Road Safety to Smarter AI
 
-A workshop-first repository for two applied AI case studies in transport:
+Two hands-on AI workshops for transport engineers and data scientists.
 
-1. **Case Study I — APS failure prediction with diffusion-based minority augmentation**
-2. **Case Study II — Firecrawl RAG and agentic web expansion with local LLaMA models**
+| Workshop | What you will do |
+|---|---|
+| [Case Study 1 — Predictive maintenance](#case-study-1--predictive-maintenance) | Predict rare truck failures using diffusion and cost-sensitive classification. |
+| [Case Study 2 — Grounded and agentic RAG](#case-study-2--grounded-and-agentic-rag) | Build a language model application that answers questions using retrieved web documents. |
 
-This repo is designed as a **baseline workshop artifact**, not a state-of-the-art benchmark claim. The emphasis is on end-to-end reasoning, controlled comparisons, and reproducible notebook workflows.
+Follow Case Study 1 first, then Case Study 2. They are independent: you can also run either on its own. **You do not need Ollama or a Firecrawl API key for Case Study 1.**
 
-## The focus of the task
+## Before you start (both workshops)
 
-### For data scientists
-This is **not** a generic accuracy benchmark. APS failure prediction is a high-stakes, cost-sensitive ITS problem, so the workshop de-emphasizes raw accuracy and anchors the task with the operational cost function:
-
-```text
-Cost = 10 x FP + 500 x FN
-```
-
-In fleet operations, missing a true failure is far more expensive than triggering an unnecessary maintenance check. That is also why diffusion appears here: the rare events with the highest safety and operational impact are often the hardest to collect at scale, so generative methods are explored as a practical way to expand minority coverage.
-
-### For transport engineers
-The technical story is kept practical. The diffusion model learns to reverse a gradual noising process on real failure vectors so it can generate additional plausible failures for downstream training; the goal is **not** a perfectly balanced dataset, but better coverage of minority cases. The RAG notebooks make the LLM side concrete too: a language model can sound plausible while being wrong, so grounding shifts the task from "answer from memory" to "answer from retrieved evidence" such as safety bulletins, operating procedures, incident reports, and maintenance manuals.
-
-### Workshop path
-Use this if you want the clean, shareable baseline:
-- APS notebooks 01 -> 04
-- Firecrawl RAG notebooks 90 -> 91
-- stabilized workshop report in `docs/`
-
-## Start here
-
-### 1) Clone the repo
+Install Python 3.10 or 3.11. Download the repository using [Code → Download ZIP](https://github.com/rulala/ieee-diffusion-demo/archive/refs/heads/main.zip), then extract it. Or, if you use Git:
 
 ```bash
 git clone https://github.com/rulala/ieee-diffusion-demo.git
 cd ieee-diffusion-demo
 ```
 
-### 2) Create and activate a virtual environment
-
-**Recommended Python:** 3.10 or 3.11
+Open a terminal in the extracted repository folder (the folder containing this README). Create a Python environment:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate
 ```
 
-Windows:
+Activate it using the command for your operating system:
+
+- macOS/Linux: `source .venv/bin/activate`
+- Windows Command Prompt: `.venv\Scripts\activate.bat`
+- Windows PowerShell: `.\.venv\Scripts\Activate.ps1`
+
+Follow the installation instructions for your chosen case study below. Keep the original folder structure: the notebooks use relative file paths.
+
+## Case Study 1 — Predictive maintenance
+
+We use the APS (Air Pressure System) Failure at Scania Trucks dataset to predict rare failures. Missing a failure is 50 times more costly than a false alarm in this exercise:
+
+`Cost = 10 × FP + 500 × FN`
+
+### Step 1. Download the data
+
+**[Download the APS dataset (ZIP, approximately 54 MB)](https://archive.ics.uci.edu/static/public/421/aps+failure+at+scania+trucks.zip)**
+
+Alternatively, visit the [official UCI dataset page](https://archive.ics.uci.edu/dataset/421/aps%2Bfailure%2Bat%2Bscania%2Btrucks) and click **Download**.
+
+1. Extract the downloaded ZIP file.
+2. Inside the workshop repository, open `data/raw/` (create it if it does not exist).
+3. Copy the following three files directly into that folder:
+
+```text
+data/
+└── raw/
+    ├── aps_failure_training_set.csv
+    ├── aps_failure_test_set.csv
+    └── aps_failure_description.txt
+```
+
+Do not rename the files, leave them inside a ZIP, or place them in an additional subfolder. Use the original UCI CSVs; the first notebook skips their 20 metadata rows.
+
+Dataset citation: APS Failure at Scania Trucks (2016), UCI Machine Learning Repository. [DOI: 10.24432/C51S51](https://doi.org/10.24432/C51S51).
+
+### Step 2. Install the APS packages
+
+In your activated environment, from the repository folder:
 
 ```bash
-.venv\Scripts\activate
+python -m pip install -r requirements-aps.txt
+python -m notebook
 ```
 
-### 3) Install dependencies
+### Step 3. Run the four notebooks in order
+
+Open [notebooks/aps/](notebooks/aps/) in Jupyter. Run the cells from top to bottom and finish each notebook before starting the next.
+
+| Order | Notebook | What you will do | Approx. code runtime |
+|---|---|---|---|
+| 1 | [Preprocessing and PCA](notebooks/aps/01_DataExploration_Preprocessing_TUTORIAL.ipynb) | Clean sensor data and save PCA features. | 5–15 min |
+| 2 | [Failure clustering](notebooks/aps/02_Failure_Clustering_TUTORIAL.ipynb) | Explore groups of failure samples. | 3–10 min |
+| 3 | [Diffusion augmentation](notebooks/aps/03_Diffusion_Minority_Augmentation_TUTORIAL.ipynb) | Generate synthetic failure samples. | 10–25 min |
+| 4 | [Cost-sensitive evaluation](notebooks/aps/04_Cost_Sensitive_Evaluation_TUTORIAL.ipynb) | Compare classifiers and select decision thresholds. | 5–15 min |
+
+Allow additional time for discussion. Runtime varies with hardware.
+
+Keep the generated files: later notebooks need the earlier outputs. Processed data is saved under `data/processed/`; figures, tables and model checkpoints go under `outputs/`.
+
+**Finished?** You can now move on to Case Study 2.
+
+## Case Study 2 — Grounded and agentic RAG
+
+In this workshop we use LLaMA, Firecrawl and Chroma to answer questions from retrieved web documents. No APS dataset or outputs from Case Study 1 are required.
+
+### Step 1. Install the RAG packages
+
+In your activated environment, from the repository folder:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements-rag.txt
 ```
 
-### 4) Create your local environment file
+### Step 2. Set up Firecrawl
 
-```bash
-cp .env.example .env
+1. Sign up at [Firecrawl](https://www.firecrawl.dev/) and obtain an API key.
+2. In the repository folder, copy `.env.example` to a new file named `.env`.
+3. Open `.env` in a text editor and replace the placeholder with your own key:
+
+```env
+FIRECRAWL_API_KEY=fc-REPLACE_ME
 ```
 
-Then edit `.env` and set your Firecrawl key.
+Keep your key private. Never commit your `.env` file. Internet access is required for web search and scraping.
 
-### 5) Set up Ollama
+### Step 3. Set up Ollama
 
-In one terminal:
+Download and install [Ollama](https://ollama.com/download). Start Ollama (if it is not already running, use `ollama serve` in a separate terminal and keep it open).
 
-```bash
-ollama serve
-```
-
-Then pull the required local models:
+In another terminal, download the two models:
 
 ```bash
 ollama pull llama3
 ollama pull nomic-embed-text
 ```
 
-### 6) Run the setup check
+The initial model downloads require internet access and several GB of disk space. Inference runs locally.
+
+### Step 4. Run the three notebooks in order
+
+From the repository folder, in your activated environment:
 
 ```bash
-python scripts/check_setup.py
+python -m notebook
 ```
 
-### 7) Launch Jupyter
+Open [notebooks/agentic-search/](notebooks/agentic-search/) in Jupyter.
 
-```bash
-jupyter notebook
-```
+| Order | Notebook | What you will do |
+|---|---|---|
+| 1 | [Baseline URL RAG](notebooks/agentic-search/90_Llama_RAG_WebURL_TUTORIAL.ipynb) | Retrieve information from one web page and generate a grounded answer. |
+| 2 | [Agentic RAG — search then scrape](notebooks/agentic-search/90_Llama_RAG_WebURL_TUTORIAL_AGENTIC.ipynb) | Search for additional sources when the initial context is insufficient. |
+| 3 | [Agentic RAG — combined search and scrape](notebooks/agentic-search/91_Llama_RAG_Firecrawl_TUTORIAL_AGENTIC.ipynb) | Try an alternative that combines web search and scraping in one operation. |
 
-## Optional quick demo UI
+Run each notebook from top to bottom. The last two are independent variations on the first, so their order is recommended for learning rather than a data dependency. The final Gradio interface is optional; stop its cell when you finish exploring it. Runtime depends on web retrieval and local model speed.
 
-If you want a lightweight demo surface for the RAG/search side without opening notebooks first, run:
+### Optional: try the demo without opening a notebook
+
+From the repository folder, with Ollama running:
 
 ```bash
 python ui/search_demo.py
 ```
 
-The tiny Gradio UI lets people:
-- ask a question
-- choose **Seed URL RAG**, **Firecrawl web search**, or **both**
-- inspect the grounded answer
-- inspect source URLs
-- inspect retrieved chunks
+Ask a question, choose a retrieval mode and inspect the answer, sources and retrieved passages. See the [demo guide](ui/README.md).
 
-This UI is intentionally small. It does **not** replace the notebooks and it does not train models.
+## Workshop materials and help
 
-## Setup at a glance
+- [Workshop report and documentation](docs/)
+- [Detailed notebook guide](notebooks/README.md)
+- [Output file locations](docs/OUTPUT_CONVENTIONS.md)
+- [Firecrawl implementation notes](README_FIRECRAWL_ONLY.md)
+- [Advanced research directions](docs/ADVANCED_RESEARCH_DIRECTIONS.md)
+- [Release checklist](docs/SENDOUT_CHECKLIST.md)
 
-- **Internet required:** Firecrawl RAG notebooks only
-- **Local only:** APS notebooks after the APS data is present; Ollama inference is local
-- **Firecrawl key location:** `.env` at the repo root
-- **Models expected locally:** `llama3`, `nomic-embed-text`
-- **Best first run:** APS notebook 01 or RAG notebook 90, depending on which case study you want first
-
-## Recommended notebook paths
-
-### Workshop path A — APS predictive maintenance
-
-Run in this order:
-
-1. `notebooks/aps/01_DataExploration_Preprocessing_TUTORIAL.ipynb`
-2. `notebooks/aps/02_Failure_Clustering_TUTORIAL.ipynb`
-3. `notebooks/aps/03_Diffusion_Minority_Augmentation_TUTORIAL.ipynb`
-4. `notebooks/aps/04_Cost_Sensitive_Evaluation_TUTORIAL.ipynb`
-
-Use this path if you want the full rare-event classification workflow from raw APS files through cost-sensitive evaluation.
-
-### Workshop path B — Firecrawl-only RAG
-
-Run in this order:
-
-1. `notebooks/agentic-search/90_Llama_RAG_WebURL_TUTORIAL.ipynb`
-2. `notebooks/agentic-search/90_Llama_RAG_WebURL_TUTORIAL_AGENTIC.ipynb`
-3. `notebooks/agentic-search/91_Llama_RAG_Firecrawl_TUTORIAL_AGENTIC.ipynb`
-
-Use this path if you want the grounded-answering workflow from a single scraped URL to Firecrawl-powered agentic expansion.
-
-## Typical runtime expectations
-
-### APS notebooks
-- preprocessing + PCA: ~5-15 min code runtime
-- failure clustering: ~3-10 min
-- diffusion augmentation: ~10-25 min
-- cost-sensitive evaluation: ~5-15 min
-
-### Firecrawl RAG notebooks
-- baseline URL RAG: usually quickest to start
-- agentic variants: runtime depends on web retrieval, Firecrawl responses, and Ollama speed
-
-## Required local assets
-
-### APS data
-
-Place the APS files here:
-
-```text
-data/raw/aps_failure_training_set.csv
-data/raw/aps_failure_test_set.csv
-data/raw/aps_failure_description.txt
-```
-
-These raw files are ignored by Git and should stay local.
-
-### Firecrawl
-
-The RAG notebooks expect:
-
-```env
-FIRECRAWL_API_KEY=fc-REPLACE_ME
-```
-
-stored in `.env` at the repo root or in your shell environment.
-
-## Repository layout
-
-```text
-ieee-diffusion-demo/
-├── archive/
-├── data/
-│   ├── raw/
-│   ├── interim/
-│   ├── processed/
-│   └── vectorstores/
-├── docs/
-├── notebooks/
-│   ├── aps/
-│   ├── agentic-search/
-│   └── README.md
-├── outputs/
-│   ├── figures/
-│   ├── models/
-│   └── tables/
-├── report/
-├── scripts/
-│   ├── check_setup.py
-│   ├── apply_notebook_release_polish.py
-│   └── release_smoke_checks.py
-├── ui/
-│   ├── search_demo.py
-│   └── README.md
-├── .env.example
-├── .gitignore
-├── README.md
-├── README_FIRECRAWL_ONLY.md
-└── requirements.txt
-```
-
-## Output conventions
-
-### APS notebooks
-- intermediate artifacts: `data/interim/`
-- processed experiment-ready data: `data/processed/`
-- report-ready figures/tables: `outputs/figures/`, `outputs/tables/`
-- model checkpoints: `outputs/models/`
-
-### RAG notebooks
-- optional persisted Chroma store: `data/vectorstores/chroma_db/`
-- local screenshots or demo captures: save under `outputs/figures/` if you want to reference them in the report
-
-For the stable naming scheme, see `docs/OUTPUT_CONVENTIONS.md`.
-
-## Reports and documentation
-
-- main workshop baseline report: see `docs/`
-- notebook map and run guidance: see `notebooks/README.md`
-- Firecrawl-only migration note: see `README_FIRECRAWL_ONLY.md`
-- parked future work: see `docs/ADVANCED_RESEARCH_DIRECTIONS.md`
-- send-out checks: see `docs/SENDOUT_CHECKLIST.md`
-- optional tiny Gradio demo: see `ui/README.md`
-
-## Troubleshooting quick hits
-
-- If APS CSV columns look wrong, check `skiprows=20`.
-- If missingness appears to be zero, confirm the string `"na"` was converted to real `NaN` values.
-- If diffusion training diverges, reduce learning rate, increase batch size, or stay in PCA space.
-- If the RAG notebooks retrieve weak context, adjust chunk size, chunk overlap, and top-k.
-- If the RAG answer is unsupported, strengthen the refusal rule and inspect the retrieved chunks.
-
-## Notes on reproducibility
-
-- This repo favors **clear teaching flow** over maximal abstraction.
-- Generated local artifacts such as APS checkpoints, timestamped CSVs, and persisted vectorstores should usually stay out of version control.
-- The report documents the workshop baseline faithfully, but some RAG sections are architecture-led rather than screenshot-led unless local run artifacts have been captured.
+If an APS file is not found, check that the original CSVs are directly inside `data/raw/` and that the notebook is running from `notebooks/aps/`. If a RAG notebook fails, check that Ollama is running, both models are available and the Firecrawl key is set. The full-repository setup checker (`python scripts/check_setup.py`) expects the combined dependencies and RAG configuration; it is not required for the APS-only workshop.
 
 ## Contact
 
-For workshop-related questions:
-- Rula Awad rula.awad@gmail.com
-- Mona Jaber m.jaber@qmul.ac.uk
+- Rula Awad — rula.awad@gmail.com
+- Mona Jaber — m.jaber@qmul.ac.uk
