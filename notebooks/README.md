@@ -1,52 +1,30 @@
-# Notebook guide
+# Workshop notebooks
 
-This repo contains two notebook paths:
+Start with the [main workshop README](../README.md) for installation and dataset download instructions.
 
-- **APS** — predictive maintenance with diffusion-based minority augmentation
-- **agentic-search** — Firecrawl-backed grounded answering with local LLaMA models
+## Case Study 1 — Predictive maintenance
 
-## APS notebook path
+[Download the APS dataset and follow the setup instructions](../README.md#case-study-1--predictive-maintenance).
 
-| Notebook | Purpose | Run after | Main outputs | Typical runtime |
-|---|---|---|---|---|
-| `aps/01_DataExploration_Preprocessing_TUTORIAL.ipynb` | Read APS CSVs, clean missingness, scale, and export PCA-ready data | none | cleaned/interim CSVs, PCA exports | 5–15 min |
-| `aps/02_Failure_Clustering_TUTORIAL.ipynb` | Diagnose whether the minority class looks multi-modal | 01 | cluster labels, clustering visuals | 3–10 min |
-| `aps/03_Diffusion_Minority_Augmentation_TUTORIAL.ipynb` | Train a diffusion model on failure-only PCA vectors and sample synthetic failures | 01, optionally 02 | synthetic failure CSVs, optional checkpoints | 10–25 min |
-| `aps/04_Cost_Sensitive_Evaluation_TUTORIAL.ipynb` | Compare baseline vs augmented classifiers with threshold moving and APS cost | 01 and 03 | metrics tables, cost curves, threshold plots | 5–15 min |
+Run these notebooks from top to bottom, in order. Keep the generated files between notebooks.
 
-## Agentic-search notebook path
+| Step | Notebook | Approx. runtime |
+|---|---|---|
+| 1 | [Preprocessing and PCA](aps/01_DataExploration_Preprocessing_TUTORIAL.ipynb) | 5–15 min |
+| 2 | [Failure clustering](aps/02_Failure_Clustering_TUTORIAL.ipynb) | 3–10 min |
+| 3 | [Diffusion augmentation](aps/03_Diffusion_Minority_Augmentation_TUTORIAL.ipynb) | 10–25 min |
+| 4 | [Cost-sensitive evaluation](aps/04_Cost_Sensitive_Evaluation_TUTORIAL.ipynb) | 5–15 min |
 
-| Notebook | Purpose | Run after | Main outputs | Notes |
-|---|---|---|---|---|
-| `agentic-search/90_Llama_RAG_WebURL_TUTORIAL.ipynb` | Baseline URL-grounded RAG using Firecrawl scrape | none | grounded answers, optional Gradio UI | Best first notebook for RAG |
-| `agentic-search/90_Llama_RAG_WebURL_TUTORIAL_AGENTIC.ipynb` | Firecrawl explicit search → scrape → re-retrieve loop | 90 baseline recommended | expanded evidence base, sourced answers | Uses a simple retrieval-sufficiency trigger |
-| `agentic-search/91_Llama_RAG_Firecrawl_TUTORIAL_AGENTIC.ipynb` | Firecrawl search-with-scraping in one step | 90 baseline recommended | expanded evidence base, sourced answers | Most direct Firecrawl-only variant |
+## Case Study 2 — Grounded and agentic RAG
 
-## Before you run the RAG notebooks
+[Follow the Firecrawl and Ollama setup instructions](../README.md#case-study-2--grounded-and-agentic-rag). No APS data is required.
 
-Make sure all of the following are true:
+| Step | Notebook |
+|---|---|
+| 1 | [Baseline URL RAG](agentic-search/90_Llama_RAG_WebURL_TUTORIAL.ipynb) |
+| 2 | [Agentic RAG — search then scrape](agentic-search/90_Llama_RAG_WebURL_TUTORIAL_AGENTIC.ipynb) |
+| 3 | [Agentic RAG — combined search and scrape](agentic-search/91_Llama_RAG_Firecrawl_TUTORIAL_AGENTIC.ipynb) |
 
-1. `ollama serve` is running locally
-2. `llama3` has been pulled
-3. `nomic-embed-text` has been pulled
-4. `.env` exists at the repo root
-5. `FIRECRAWL_API_KEY` is set
+The last two notebooks are alternative implementations, not dependent on one another. Runtime varies with network and hardware.
 
-You can test this with:
-
-```bash
-python scripts/check_setup.py
-```
-
-## Data expectations
-
-### APS
-The APS notebooks expect local raw files in `data/raw/`.
-
-### RAG
-The RAG notebooks expect internet access plus a valid Firecrawl key.
-
-## Good first runs
-
-- Want the cleanest predictive-maintenance story? Run APS notebooks `01 → 04`.
-- Want the cleanest grounded-answering story? Run `90_Llama_RAG_WebURL_TUTORIAL.ipynb` first, then step up to the agentic notebooks.
+[Return to the workshop README](../README.md).
