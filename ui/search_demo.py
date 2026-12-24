@@ -12,8 +12,7 @@ import gradio as gr
 import requests
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
-from langchain_community.chat_models import ChatOllama
-from langchain_community.embeddings import OllamaEmbeddings
+from langchain_ollama import ChatOllama, OllamaEmbeddings
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -38,7 +37,7 @@ class SearchDemoError(RuntimeError):
 
 
 def _firecrawl_headers() -> dict[str, str]:
-    if not FIRECRAWL_API_KEY:
+    if not FIRECRAWL_API_KEY or FIRECRAWL_API_KEY == "fc-REPLACE_ME":
         raise SearchDemoError("FIRECRAWL_API_KEY was not found. Put it in a local .env file at the repo root.")
     return {
         "Authorization": f"Bearer {FIRECRAWL_API_KEY}",
@@ -79,6 +78,8 @@ def _search_web(query: str, limit: int = 4) -> list[Document]:
     response.raise_for_status()
     body = response.json()
     rows = body.get("data") or []
+    if isinstance(rows, dict):
+        rows = rows.get("web") or []
     docs: list[Document] = []
     for row in rows:
         markdown = row.get("markdown") or row.get("content") or ""
@@ -179,6 +180,9 @@ def run_search_demo(
     if not question.strip():
         raise gr.Error("Enter a question first.")
 
+    if not 0 <= chunk_overlap < chunk_size:
+        raise gr.Error("Choose a chunk overlap smaller than the chunk size.")
+
     seed_url = seed_url.strip() or DEFAULT_SEED_URL
     fetched_docs: list[Document] = []
     persist_dir: str | None = None
@@ -227,17 +231,13 @@ def run_search_demo(
 
 DESCRIPTION = dedent(
     """
-    # Tiny Gradio Search Demo
+    # Grounded search for transport questions
 
-    This is a **small technical UI** for the repo's RAG side.
+    Choose a source, ask a question and check the answer against the retrieved passages.
+    Seed mode reads one page. Web search looks for new pages. Combined mode uses both.
 
-    It lets people:
-    - ask a question
-    - use either a **seed URL**, **Firecrawl web search**, or **both**
-    - retrieve evidence
-    - read the grounded answer, sources, and retrieved chunks
-
-    It is intentionally small: no training, no notebook orchestration, just a demo surface for **search + grounded answering**.
+    Firecrawl receives the seed URL for scraping and the question for web searches.
+    Requests may use credits. Use public material and leave private details out of your question.
     """
 ).strip()
 
@@ -250,7 +250,7 @@ with gr.Blocks(title="IEEE Diffusion Demo — Search UI") as demo:
     with gr.Row():
         mode = gr.Radio(
             choices=["Seed URL RAG", "Firecrawl web search", "Seed URL + Firecrawl web search"],
-            value="Firecrawl web search",
+            value="Seed URL RAG",
             label="Search mode",
         )
         seed_url = gr.Textbox(label="Optional seed URL", value=DEFAULT_SEED_URL)

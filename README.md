@@ -2,39 +2,36 @@
 
 Two hands-on AI workshops for transport engineers and data scientists.
 
+**Workshop guide** · [PDF for participants](docs/From_Road_Safety_to_Smarter_AI_Workshop_Guide.pdf) · [Editable Word version](docs/From_Road_Safety_to_Smarter_AI_Workshop_Guide.docx) · [Figures and source tables](docs/figures/README.md)
+
 | Workshop | What you will do |
 |---|---|
 | [Case Study 1 — Predictive maintenance](#case-study-1--predictive-maintenance) | Predict rare truck failures using diffusion and cost-sensitive classification. |
 | [Case Study 2 — Grounded and agentic RAG](#case-study-2--grounded-and-agentic-rag) | Build a language model application that answers questions using retrieved web documents. |
 
-Follow Case Study 1 first, then Case Study 2. They are independent: you can also run either on its own. **You do not need Ollama or a Firecrawl API key for Case Study 1.**
+You can run either case study independently. **You do not need Ollama or a Firecrawl API key for Case Study 1.**
 
 ## Before you start (both workshops)
 
-Install Python 3.10 or 3.11. Download the repository using [Code → Download ZIP](https://github.com/rulala/ieee-diffusion-demo/archive/refs/heads/main.zip), then extract it. Or, if you use Git:
+Python 3.11 is recommended. Extract the workshop ZIP and open a terminal in the directory that contains this README. Use the notebooks included with this guide so the code and figures match. Keep the folder structure intact.
 
-```bash
-git clone https://github.com/rulala/ieee-diffusion-demo.git
-cd ieee-diffusion-demo
-```
-
-Open a terminal in the extracted repository folder (the folder containing this README). Create a Python environment:
+Create a virtual environment using the Python 3.11 executable on your computer.
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it using the command for your operating system:
+Activate the environment with the command for your operating system.
 
-- macOS/Linux: `source .venv/bin/activate`
-- Windows Command Prompt: `.venv\Scripts\activate.bat`
-- Windows PowerShell: `.\.venv\Scripts\Activate.ps1`
+- On macOS or Linux, run `source .venv/bin/activate`.
+- In Windows Command Prompt, run `.venv\Scripts\activate.bat`.
+- In Windows PowerShell, run `.\.venv\Scripts\Activate.ps1`.
 
-Follow the installation instructions for your chosen case study below. Keep the original folder structure: the notebooks use relative file paths.
+Install the requirements for the case study you choose below. To install both at once, run `python -m pip install -r requirements.txt`. Start Jupyter with the same Python environment and open each notebook in its original directory.
 
 ## Case Study 1 — Predictive maintenance
 
-We use the APS (Air Pressure System) Failure at Scania Trucks dataset to predict rare failures. Missing a failure is 50 times more costly than a false alarm in this exercise:
+We use the APS (Air Pressure System) Failure at Scania Trucks dataset to predict rare failures. Missing a failure is 50 times more costly than a false alarm in this exercise.
 
 `Cost = 10 × FP + 500 × FN`
 
@@ -46,7 +43,7 @@ Alternatively, visit the [official UCI dataset page](https://archive.ics.uci.edu
 
 1. Extract the downloaded ZIP file.
 2. Inside the workshop repository, open `data/raw/` (create it if it does not exist).
-3. Copy the following three files directly into that folder:
+3. Copy all three original files directly into that folder.
 
 ```text
 data/
@@ -56,13 +53,13 @@ data/
     └── aps_failure_description.txt
 ```
 
-Do not rename the files, leave them inside a ZIP, or place them in an additional subfolder. Use the original UCI CSVs; the first notebook skips their 20 metadata rows.
+Do not rename the files, leave them inside a ZIP, or place them in an additional subfolder. Notebook 01 skips the 20 metadata rows in the UCI CSVs.
 
-Dataset citation: APS Failure at Scania Trucks (2016), UCI Machine Learning Repository. [DOI: 10.24432/C51S51](https://doi.org/10.24432/C51S51).
+Cite the APS Failure at Scania Trucks dataset (2016), UCI Machine Learning Repository. [DOI: 10.24432/C51S51](https://doi.org/10.24432/C51S51).
 
 ### Step 2. Install the APS packages
 
-In your activated environment, from the repository folder:
+Run these commands from the repository folder with your environment active.
 
 ```bash
 python -m pip install -r requirements-aps.txt
@@ -82,9 +79,16 @@ Open [notebooks/aps/](notebooks/aps/) in Jupyter. Run the cells from top to bott
 
 Allow additional time for discussion. Runtime varies with hardware.
 
-Keep the generated files: later notebooks need the earlier outputs. Processed data is saved under `data/processed/`; figures, tables and model checkpoints go under `outputs/`.
+### Step 4. Check your results
 
-**Finished?** You can now move on to Case Study 2.
+| Notebook | What to check |
+|---|---|
+| 01 | The two files under `data/processed/` have 60,000 and 16,000 rows. Each has 11 PCA columns and the class label. There are 1,000 training and 375 test failures. |
+| 02 | The [K-means plot](outputs/figures/failure_kmeans_pca.png) projects two groups of 616 and 384 failures onto the first two components. The later average-linkage exercise checks that the weighted mean of its own cluster scores equals the overall silhouette score. |
+| 03 | Look for a 58,000-row synthetic pool and an 11-row `diffusion_ks_<RUN_ID>.csv` in `outputs/tables/`. The matching plot appears in `outputs/figures/`. The checkpoint goes in `outputs/models/`. |
+| 04 | Check which time-stamped pool the notebook loads. It uses the latest full pool from 03, so keep that file even if you saved the example augmented training set. Check the cost against the false positives and false negatives. |
+
+The guide uses [saved results](docs/figures/README.md). Notebook 04 overwrites the two comparison CSVs and their cost charts in `outputs/`. Values from a fresh diffusion run can differ. The original comparison splits each dataset **after** augmentation. The validation samples can differ and can contain synthetic rows. Use a single real holdout selected before preprocessing and generation for a controlled experiment.
 
 ## Case Study 2 — Grounded and agentic RAG
 
@@ -92,7 +96,7 @@ In this workshop we use LLaMA, Firecrawl and Chroma to answer questions from ret
 
 ### Step 1. Install the RAG packages
 
-In your activated environment, from the repository folder:
+Install the Python packages in your active environment.
 
 ```bash
 python -m pip install -r requirements-rag.txt
@@ -102,30 +106,31 @@ python -m pip install -r requirements-rag.txt
 
 1. Sign up at [Firecrawl](https://www.firecrawl.dev/) and obtain an API key.
 2. In the repository folder, copy `.env.example` to a new file named `.env`.
-3. Open `.env` in a text editor and replace the placeholder with your own key:
+3. Open `.env` in a text editor and replace the placeholder with your own key.
 
 ```env
 FIRECRAWL_API_KEY=fc-REPLACE_ME
 ```
 
-Keep your key private. Never commit your `.env` file. Internet access is required for web search and scraping.
+Keep your key private. Never commit your `.env` file. Web search and scraping require internet access and can consume Firecrawl credits. Use public URLs and questions suitable for a web service.
 
 ### Step 3. Set up Ollama
 
 Download and install [Ollama](https://ollama.com/download). Start Ollama (if it is not already running, use `ollama serve` in a separate terminal and keep it open).
 
-In another terminal, download the two models:
+Download both models in another terminal and confirm they appear in the local model list.
 
 ```bash
 ollama pull llama3
 ollama pull nomic-embed-text
+ollama list
 ```
 
 The initial model downloads require internet access and several GB of disk space. Inference runs locally.
 
 ### Step 4. Run the three notebooks in order
 
-From the repository folder, in your activated environment:
+Start Jupyter in the repository folder with your environment active.
 
 ```bash
 python -m notebook
@@ -139,24 +144,31 @@ Open [notebooks/agentic-search/](notebooks/agentic-search/) in Jupyter.
 | 2 | [Agentic RAG — search then scrape](notebooks/agentic-search/90_Llama_RAG_WebURL_TUTORIAL_AGENTIC.ipynb) | Search for additional sources when the initial context is insufficient. |
 | 3 | [Agentic RAG — combined search and scrape](notebooks/agentic-search/91_Llama_RAG_Firecrawl_TUTORIAL_AGENTIC.ipynb) | Try an alternative that combines web search and scraping in one operation. |
 
-Run each notebook from top to bottom. The last two are independent variations on the first, so their order is recommended for learning rather than a data dependency. The final Gradio interface is optional; stop its cell when you finish exploring it. Runtime depends on web retrieval and local model speed.
+Run each notebook from top to bottom. The two agentic variants are independent. You can skip the commented installation cells if you installed the requirements above. The Gradio interface at the end of each notebook is optional.
 
-### Optional: try the demo without opening a notebook
+### Step 5. Check the retrieval log
 
-From the repository folder, with Ollama running:
+1. Ask the baseline about the seed page. The default is the Wikipedia page about Ohiya. Inspect the retrieved text before trusting the answer.
+2. Each agentic notebook starts with up to four chunks. With expansion enabled, a total below 1,500 characters triggers one web search. A second retrieval runs only if new chunks were indexed. Length alone says little about relevance.
+3. To demonstrate expansion, run the optional `initial_k=1` example. It limits the first retrieval to one chunk of at most 800 characters. This can spend Firecrawl credits. The second retrieval still requests up to four chunks.
+4. The two agentic notebooks store different collections and reuse indexed URLs. Change `PERSIST_DIR` and rerun the configuration and indexing cells to start fresh after changing the seed, splitting settings or embedding model.
+
+### Optional Gradio demo
+
+With Ollama running, start the interface from the repository folder.
 
 ```bash
 python ui/search_demo.py
 ```
 
-Ask a question, choose a retrieval mode and inspect the answer, sources and retrieved passages. 
+Compare the seed page, web search and combined modes. Inspect the sources and passages alongside each answer. The standalone demo builds a temporary index per request.
 
-## Workshop materials and help
+## Troubleshooting
 
-- [Workshop guide (previous version, pending replacement)](docs/APS_report_with_case_study_II_firecrawl_only_v016.docx)
-- [Example results and figures](outputs/)
-
-If an APS file is not found, check that the original CSVs are directly inside `data/raw/` and that the notebook is running from `notebooks/aps/`. If a RAG notebook fails, check that Ollama is running, both models are available and the Firecrawl key is set. 
+- **Missing APS input.** Check that the UCI CSVs are directly inside `data/raw/` and that Jupyter opened the notebook from `notebooks/aps/`. Run 01 before 02 and 03, then run 03 before 04.
+- **Import failure.** Check the notebook kernel, install the appropriate requirements in its environment and restart the kernel.
+- **No RAG answer.** Check that Ollama is running and both models appear in `ollama list`. Check your key in the local `.env` file, the available credits and whether the source page is accessible.
+- **Unexpected results.** Compare the time stamp in Notebook 04 with the pool created by 03. For RAG, inspect the retrieved sources and use a new index directory if you need a clean run.
 
 ## Contact
 

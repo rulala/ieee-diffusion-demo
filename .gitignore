@@ -31,11 +31,14 @@ notebooks/aps/imp_*.csv
 notebooks/aps/pca_*_augmented*.csv
 
 # Local vector stores
-/data/vectorstores/chroma_db/
+/data/vectorstores/
 
 # Common local experiment artifacts
 outputs/models/diffusion_denoiser_pca_*.pth
 outputs/tables/diffusion_synth_failure_pca_*.csv
+outputs/tables/diffusion_ks_*.csv
+outputs/tables/ks_numpy_example.csv
+outputs/figures/diffusion_ks_*.png
 outputs/tables/pca_aps_mean_failure_train_set_diffusion_augmented*.csv
 
 # Jupyter execution exports
