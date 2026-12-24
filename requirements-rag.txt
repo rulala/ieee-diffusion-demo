@@ -1,0 +1,12 @@
+ollama
+chromadb
+langchain-community
+langchain-text-splitters
+langchain-chroma
+beautifulsoup4
+requests
+gradio
+firecrawl-py
+python-dotenv
+jupyter
+ipykernel
