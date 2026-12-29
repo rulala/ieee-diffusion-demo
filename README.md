@@ -172,5 +172,6 @@ Compare the seed page, web search and combined modes. Inspect the sources and pa
 
 ## Contact
 
-- Rula Awad — rula.awad@gmail.com
-- Mona Jaber — m.jaber@qmul.ac.uk
+- Rula A — rula.awad@gmail.com
+- Janine - runine.away@gmail.com
+- Mona J — m.jaber@qmul.ac.uk
